@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kwartet Tata Surya - Kelas 6 SD</title>
+    <style>
+        :root {
+            --bg-space: #000428;
+            --card-bg: #1f2235;
+            --text-light: #ffffff;
+            --accent: #4cc9f0;
+            --correct: #4ade80;
+            --wrong: #f87171;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-space);
+            color: var(--text-light);
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            overflow-x: hidden;
+        }
+
+        h1 { margin-bottom: 10px; color: var(--accent); }
+        p { margin-bottom: 30px; color: #a0a0a0; }
+
+        /* Space Background with animated stars */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(2px 2px at 20px 30px, #eee, transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,.8), transparent),
+                radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+                radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,.6), transparent),
+                radial-gradient(2px 2px at 160px 30px, #fff, transparent);
+            background-repeat: repeat;
+            background-size: 200px 100px;
+            opacity: 0.3;
+            z-index: -1;
+            animation: stars 200s linear infinite;
+        }
+
+        @keyframes stars {
+            from { transform: translateY(0); }
+            to { transform: translateY(-100px); }
+        }
+
+        /* Grid Kategori */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .category-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 12px 24px rgba(76, 201, 240, 0.3);
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+        }
+
+        .category-image {
+            width: 100%;
+            height: 140px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            object-fit: cover;
+            background-color: #2a2e45;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--accent);
+        }
+
+        .category-title { 
+            font-size: 1.3rem; 
+            font-weight: bold; 
+            margin-bottom: 12px; 
+            color: var(--accent);
+        }
+        
+        /* Indikator Progress Mini */
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #3a3f55;
+        }
+        .dot.completed { background-color: var(--correct); }
+
+        /* Modal / Quiz View */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid var(--accent);
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        /* Home Button - Top Right Corner - LARGER SIZE */
+        .home-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 12px 24px;
+            background: var(--accent);
+            border: none;
+            color: #000;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: 0.2s;
+            z-index: 20; /* Higher z-index */
+            display: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .home-btn:hover {
+            background: #3db8dd;
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Tampilan Cabang dalam Kategori */
+        .items-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .item-card {
+            background: #2a2e45;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid #3a3f55;
+            transition: all 0.2s;
+        }
+
+        .item-card.solved {
+            background: var(--correct);
+            color: #000;
+            border-color: var(--correct);
+            cursor: default;
+        }
+
+        .item-card:hover:not(.solved) {
+            background: #3a3f55;
+            transform: scale(1.02);
+        }
+
+        /* Quiz Question UI */
+        .quiz-ui { display: none; }
+        .question-text { font-size: 1.2rem; margin-bottom: 20px; line-height: 1.5; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        
+        button.option-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #444;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        button.option-btn:hover { background: var(--accent); color: #000; }
+        
+        .close-btn {
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: transparent;
+            border: 1px solid white;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .close-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* New Game Button */
+        .new-game-btn {
+            margin-top: 20px;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #4ade80, #22c55e);
+            border: none;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(74, 222, 128, 0.4);
+        }
+        .new-game-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(74, 222, 128, 0.6);
+        }
+
+        /* Completion Message */
+        .completion-message {
+            font-size: 1.5rem;
+            color: var(--correct);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Animasi Feedback */
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+        .shake { animation: shake 0.3s; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+            .home-btn {
+                font-size: 1rem;
+                padding: 10px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 Jelajah Kwartet Tata Surya</h1>
+    <p>Kumpulkan semua kartu dengan menjawab pertanyaan kuis!</p>
+    <div id="score-board">Skor Koleksi: <span id="score">0</span> / 40</div>
+    <br>
+
+    <div class="category-grid" id="categoryGrid">
+        </div>
+
+    <div class="modal" id="gameModal">
+        <div class="modal-content">
+            <button class="home-btn" onclick="goHome()">🏠 Beranda</button>
+            
+            <div id="selectionView">
+                <h2 id="modalTitle">Nama Kategori</h2>
+                <div class="category-image" id="modalImage">🌌</div>
+                <p>Pilih kartu yang ingin kamu kumpulkan:</p>
+                <div class="items-grid" id="itemsGrid"></div>
+                <button class="close-btn" onclick="closeModal()">Kembali ke Menu</button>
+            </div>
+
+            <div id="quizView" class="quiz-ui">
+                <h3>Pertanyaan:</h3>
+                <p class="question-text" id="questionText">...</p>
+                <div class="options-grid" id="optionsGrid"></div>
+                <p id="feedback" style="height: 20px; font-weight: bold; margin-top: 15px;"></p>
+                <button class="close-btn" onclick="backToSelection()">Batal</button>
+            </div>
+
+            <div id="completionView" class="quiz-ui">
+                <div class="completion-message">🎉 SELAMAT! Kamu Telah Menyelesaikan Semua Kuartet!</div>
+                <p style="font-size: 1.2rem; margin-bottom: 30px;">Kamu telah menguasai semua pengetahuan tentang Tata Surya!</p>
+                <button class="new-game-btn" onclick="startNewGame()">Main Lagi</button>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+    // --- DATA ---
+    const gameData = [
+        {
+            category: "Planet Dalam",
+            image: "🪐",
+            items: [
+                { name: "Merkurius", q: "Planet apa yang letaknya paling dekat dengan Matahari?" },
+                { name: "Venus", q: "Planet terpanas di tata surya dan sering disebut kembaran Bumi?" },
+                { name: "Bumi", q: "Satu-satunya planet yang diketahui memiliki kehidupan dan air cair?" },
+                { name: "Mars", q: "Planet berwarna merah dan memiliki gunung Olympus Mons?" }
+            ]
+        },
+        {
+            category: "Planet Luar",
+            image: "🌌",
+            items: [
+                { name: "Jupiter", q: "Planet terbesar dalam tata surya kita adalah?" },
+                { name: "Saturnus", q: "Planet gas raksasa yang terkenal dengan sistem cincin indahnya?" },
+                { name: "Uranus", q: "Planet yang berotasi miring (menggelinding) dan berwarna biru muda?" },
+                { name: "Neptunus", q: "Planet terjauh berwarna biru pekat dengan badai kencang?" }
+            ]
+        },
+        {
+            category: "Benda Langit Lain",
+            image: "☄️",
+            items: [
+                { name: "Asteroid", q: "Batuan yang mengorbit di antara Mars dan Jupiter?" },
+                { name: "Komet", q: "Benda es dan debu yang memiliki ekor bercahaya saat dekat Matahari?" },
+                { name: "Meteoroid", q: "Batuan kecil yang melayang bebas sebelum masuk atmosfer?" },
+                { name: "Satelit", q: "Benda langit pengiring planet (seperti Bulan) disebut?" }
+            ]
+        },
+        {
+            category: "Gerakan Benda Langit",
+            image: "🔄",
+            items: [
+                { name: "Rotasi", q: "Gerakan planet berputar pada porosnya sendiri?" },
+                { name: "Revolusi", q: "Gerakan planet mengelilingi Matahari?" },
+                { name: "Orbit", q: "Jalur lintasan planet saat mengelilingi Matahari?" },
+                { name: "Kala Revolusi", q: "Waktu yang diperlukan untuk satu kali keliling Matahari?" }
+            ]
+        },
+        {
+            category: "Akibat Rotasi Bumi",
+            image: "🌍",
+            items: [
+                { name: "Siang & Malam", q: "Pergantian waktu terang dan gelap akibat rotasi bumi?" },
+                { name: "Gerak Semu Harian", q: "Matahari seolah bergerak dari timur ke barat?" },
+                { name: "Perbedaan Waktu", q: "Pembagian wilayah waktu (WIB, WITA, WIT) disebabkan oleh?" },
+                { name: "Arus Laut", q: "Selain angin, rotasi bumi juga membelokkan arah apa?" }
+            ]
+        },
+        {
+            category: "Akibat Revolusi Bumi",
+            image: "🌤️",
+            items: [
+                { name: "Pergantian Musim", q: "Perubahan kondisi alam (hujan/panas/gugur) adalah akibat?" },
+                { name: "Gerak Semu Tahunan", q: "Matahari seolah bergeser posisi terbit (utara-selatan)?" },
+                { name: "Lama Siang Malam", q: "Perbedahan panjang waktu siang di Eropa saat musim panas?" },
+                { name: "Kalender Masehi", q: "Sistem penanggalan Januari-Desember berdasarkan gerakan?" }
+            ]
+        },
+        {
+            category: "Fase Bulan",
+            image: "🌙",
+            items: [
+                { name: "Bulan Baru", q: "Fase saat sisi gelap bulan menghadap bumi (Bulan mati)?" },
+                { name: "Bulan Sabit", q: "Fase saat bulan terlihat melengkung kecil?" },
+                { name: "Bulan Separuh", q: "Fase saat kita melihat tepat setengah bagian bulan?" },
+                { name: "Bulan Purnama", q: "Fase saat bulan terlihat bulat sempurna?" }
+            ]
+        },
+        {
+            category: "Jenis Gerhana",
+            image: "🌑",
+            items: [
+                { name: "Gerhana Bulan Total", q: "Bayangan umbra bumi menutupi bulan sepenuhnya?" },
+                { name: "Gerhana Bulan Sebagian", q: "Hanya sebagian wajah bulan tertutup bayangan bumi?" },
+                { name: "Gerhana Matahari Total", q: "Matahari tertutup sepenuhnya oleh bulan, siang jadi gelap?" },
+                { name: "Gerhana Matahari Cincin", q: "Bulan menutupi matahari tapi menyisakan lingkaran cahaya pinggir?" }
+            ]
+        },
+        {
+            category: "Julukan Planet",
+            image: "⭐",
+            items: [
+                { name: "Planet Merah", q: "Julukan untuk planet Mars karena warna tanahnya?" },
+                { name: "Bintang Kejora", q: "Julukan Venus saat terlihat terang di pagi hari?" },
+                { name: "Planet Cincin", q: "Julukan khas untuk Saturnus?" },
+                { name: "Planet Biru", q: "Julukan untuk Bumi karena dominasi air?" }
+            ]
+        },
+        {
+            category: "Sistem Penanggalan",
+            image: "📅",
+            items: [
+                { name: "Tahun Masehi", q: "Tahun yang dihitung berdasar revolusi bumi?" },
+                { name: "Tahun Hijriah", q: "Tahun umat Islam berdasar revolusi bulan?" },
+                { name: "Tahun Kabisat", q: "Tahun dengan jumlah hari 366 (Februari 29 hari)?" },
+                { name: "Tahun Komariah", q: "Nama lain dari tahun Hijriah (artinya Bulan)?" }
+            ]
+        }
+    ];
+
+    // State
+    let progress = JSON.parse(localStorage.getItem('solarQuartetProgress')) || {};
+    let activeCategoryIndex = null;
+    let activeItemIndex = null;
+
+    // --- LOGIC ---
+
+    function initGame() {
+        renderCategories();
+        updateTotalScore();
+    }
+
+    function renderCategories() {
+        const grid = document.getElementById('categoryGrid');
+        grid.innerHTML = '';
+
+        gameData.forEach((cat, index) => {
+            const card = document.createElement('div');
+            card.className = 'category-card';
+            
+            // Cek progress per kategori
+            let dotsHtml = '';
+            let completedCount = 0;
+            cat.items.forEach((item, i) => {
+                const isDone = progress[`${index}-${i}`];
+                dotsHtml += `<div class="dot ${isDone ? 'completed' : ''}"></div>`;
+                if(isDone) completedCount++;
+            });
+
+            // Warna border jika selesai
+            if(completedCount === 4) {
+                card.style.borderColor = 'var(--correct)';
+                card.style.background = '#182f25';
+            }
+
+            card.innerHTML = `
+                <div class="category-image">${cat.image}</div>
+                <div class="category-title">${cat.category}</div>
+                <div class="progress-dots">${dotsHtml}</div>
+            `;
+            card.onclick = () => openCategory(index);
+            grid.appendChild(card);
+        });
+    }
+
+    function openCategory(index) {
+        activeCategoryIndex = index;
+        const cat = gameData[index];
+        document.getElementById('modalTitle').innerText = cat.category;
+        document.getElementById('modalImage').innerText = cat.image;
+        
+        const itemsGrid = document.getElementById('itemsGrid');
+        itemsGrid.innerHTML = '';
+
+        let completedCount = 0;
+        cat.items.forEach((item, i) => {
+            const btn = document.createElement('div');
+            const isDone = progress[`${index}-${i}`];
+            
+            btn.className = `item-card ${isDone ? 'solved' : ''}`;
+            btn.innerText = isDone ? item.name : "???";
+            
+            if(!isDone) {
+                btn.onclick = () => startQuiz(index, i);
+            }
+            itemsGrid.appendChild(btn);
+            
+            if(isDone) completedCount++;
+        });
+
+        // Tampilkan tombol home hanya jika semua 4 kartu selesai
+        const homeBtn = document.querySelector('.home-btn');
+        if(completedCount === 4) {
+            homeBtn.style.display = 'block';
+        } else {
+            homeBtn.style.display = 'none';
+        }
+
+        document.getElementById('gameModal').style.display = 'flex';
+        document.getElementById('selectionView').style.display = 'block';
+        document.getElementById('quizView').style.display = 'none';
+        document.getElementById('completionView').style.display = 'none';
+    }
+
+    function startQuiz(catIdx, itemIdx) {
+        activeItemIndex = itemIdx;
+        const targetItem = gameData[catIdx].items[itemIdx];
+
+        document.getElementById('selectionView').style.display = 'none';
+        document.getElementById('quizView').style.display = 'block';
+        document.getElementById('questionText').innerText = targetItem.q;
+        document.getElementById('feedback').innerText = "";
+
+        // Generate Options (3 distractors from same category + 1 correct answer)
+        const currentCategory = gameData[catIdx];
+        const distractors = currentCategory.items.filter((item, index) => index !== itemIdx)
+                                           .map(item => item.name);
+        
+        // Shuffle distractors
+        const shuffledDistractors = distractors.sort(() => 0.5 - Math.random());
+        const options = [...shuffledDistractors, targetItem.name].sort(() => 0.5 - Math.random());
+
+        const optGrid = document.getElementById('optionsGrid');
+        optGrid.innerHTML = '';
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(opt, targetItem.name, btn);
+            optGrid.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, correct, btnElement) {
+        const feedback = document.getElementById('feedback');
+        
+        if (selected === correct) {
+            // BENAR
+            btnElement.style.background = 'var(--correct)';
+            btnElement.style.color = 'black';
+            feedback.style.color = 'var(--correct)';
+            feedback.innerText = "BENAR! 🎉";
+            
+            // Simpan Progress
+            progress[`${activeCategoryIndex}-${activeItemIndex}`] = true;
+            localStorage.setItem('solarQuartetProgress', JSON.stringify(progress));
+
+            setTimeout(() => {
+                backToSelection();
+                renderCategories(); // Update dots di menu utama
+                // Re-render items grid to show unlocked card
+                openCategory(activeCategoryIndex);
+                updateTotalScore();
+            }, 1000);
+
+        } else {
+            // SALAH
+            btnElement.style.background = 'var(--wrong)';
+            feedback.style.color = 'var(--wrong)';
+            feedback.innerText = "Salah, coba lagi!";
+            btnElement.classList.add('shake');
+            setTimeout(() => btnElement.classList.remove('shake'), 500);
+        }
+    }
+
+    function backToSelection() {
+        document.getElementById('quizView').style.display = 'none';
+        document.getElementById('selectionView').style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('gameModal').style.display = 'none';
+        renderCategories(); // Refresh grid
+    }
+
+    function goHome() {
+        document.getElementById('gameModal').style.display = 'none';
+        renderCategories(); // Refresh grid
+    }
+
+    function updateTotalScore() {
+        const count = Object.keys(progress).length;
+        document.getElementById('score').innerText = count;
+        
+        if(count === 40) {
+            // Show completion view
+            document.getElementById('selectionView').style.display = 'none';
+            document.getElementById('quizView').style.display = 'none';
+            document.getElementById('completionView').style.display = 'block';
+            document.getElementById('gameModal').style.display = 'flex';
+        }
+    }
+
+    function startNewGame() {
+        // Reset progress
+        progress = {};
+        localStorage.removeItem('solarQuartetProgress');
+        
+        // Close modal and refresh
+        document.getElementById('gameModal').style.display = 'none';
+        renderCategories();
+        updateTotalScore();
+        
+        // Show success message
+        alert("Permainan baru dimulai! Semangat!");
+    }
+
+    // Start
+    initGame();
+
+</script>
+</body>
+</html>
